@@ -1,0 +1,49 @@
+name: go-channel
+
+services:
+  chat:
+    image: go-channel-chat:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        GO_VERSION: ${GO_VERSION:-1.26.2}
+    restart: unless-stopped
+    environment:
+      CHAT_ADDR: 0.0.0.0:8080
+      ALLOW_ANY_ORIGIN: ${ALLOW_ANY_ORIGIN:-1}
+      JWT_SECRET: ${JWT_SECRET:-change-this-docker-secret}
+      DATABASE_URL: postgres://${POSTGRES_USER:-gochat}:${POSTGRES_PASSWORD:-gochat}@postgres:5432/${POSTGRES_DB:-gochat}?sslmode=disable
+    ports:
+      - "${CHAT_PORT:-8080}:8080"
+    volumes:
+      - chat_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/config >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gochat}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gochat}
+      POSTGRES_DB: ${POSTGRES_DB:-gochat}
+    volumes:
+      - chat_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  chat_pgdata:
+  chat_uploads:

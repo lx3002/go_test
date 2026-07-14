@@ -10,10 +10,13 @@ go.sum
 .vscode/
 .qodo/
 .env
+.env.docker
 ai.txt
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 README.mod
 babel.config.js
-
+uploads/
+.dockerignore
+.env.docker.example

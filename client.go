@@ -26,6 +26,8 @@ func init() {
 		ticker := time.NewTicker(time.Second)
 		for range ticker.C {
 			select {
+
+	
 			case ratelimitBucket <- struct{}{}:
 			default:
 			}
@@ -77,7 +79,7 @@ func (c *Client) readPump() {
 	c.conn.SetReadLimit(maxMessageSize)
 	c.conn.SetReadDeadline(time.Now().Add(pongWait))
 	c.conn.SetPongHandler(func(string) error {
-		c.conn.SetReadDeadline(time.Now().Add(pongWait))
+	c.conn.SetReadDeadline(time.Now().Add(pongWait))
 		return nil
 	})
 
